@@ -3,19 +3,16 @@ import { LuEye, LuEyeOff, LuLogIn } from "react-icons/lu";
 import { LOGIN_FIELDS } from "../../constant/FormFields";
 import logo from "../../assets/routeLogo.png";
 import { useForm } from "react-hook-form";
-import axiosinstance from "../../Axios/Axiosinstance";
-import { toast } from "react-toastify";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useContext, useState } from "react";
 import { FaSpinner } from "react-icons/fa";
 import { UserContext } from "../../context/userContext";
 import { setTokenStorage, setUserProfileStorage } from "../../utils/storage";
 import { loginSchema } from "../../utils/validators";
-import axios from "axios";
+import { useLogin } from "../../hooks/useAuth";
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const { setToken, setUserProfile } = useContext(UserContext)!;
   const navigate = useNavigate();
 
@@ -31,46 +28,21 @@ export default function LoginPage() {
     resolver: zodResolver(loginSchema),
   });
 
-  const handleLogin = async (values: LoginTypes) => {
+  const { mutate: loginMutate, isPending } = useLogin();
+  const handleLogin = (values: LoginTypes) => {
     try {
-      setIsLoading(true);
-      const { data } = await axiosinstance.post("/users/signin", values,{
-        headers: { "Content-Type": "application/json" },
+      loginMutate(values, {
+        onSuccess: (response) => {
+          const { token, user: userProfile } = response.data.data;
+          setTokenStorage(token);
+          setUserProfileStorage(userProfile);
+          setToken(token);
+          setUserProfile(userProfile);
+          navigate("/");
+        },
       });
-      
-      setTokenStorage(data.data.token);
-      setUserProfileStorage(data.data.user);
-
-      setToken(data.data.token);  
-      setUserProfile(data.data.user);
-      
-      toast.success("Login successful", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
-      navigate("/");
     } catch (error) {
-      const message = axios.isAxiosError(error)
-        ? error.response?.data?.message
-        : undefined;
-      toast.error(message || "Invalid email or password", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
-    } finally {
-      setIsLoading(false);
+      console.error("Error during login:", error);
     }
   };
 
@@ -136,10 +108,10 @@ export default function LoginPage() {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isPending}
               className="mt-1 flex w-full items-center justify-center gap-2 rounded-lg bg-[#032881] py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#062F96] focus:outline-none focus:ring-2 focus:ring-[#032881]/40 focus:ring-offset-2"
             >
-              {isLoading ? (
+              {isPending ? (
                 <>
                   <span className="animate-spin text-2xl">
                     <FaSpinner />

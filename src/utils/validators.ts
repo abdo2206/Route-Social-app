@@ -10,7 +10,7 @@ const passwordValidator = z
   .max(20, "Password must be at most 20 characters long")
   .regex(
     /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]+$/,
-    "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character",
+    "Password must contain at least one uppercase letter, one lowercase letter, one number, and one special character and dont contain ( - ) character",
   )
   .nonempty("Password is required");
 

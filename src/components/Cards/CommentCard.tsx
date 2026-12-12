@@ -11,6 +11,7 @@ import CommentHeader from "./Comment/CommentHeader";
 interface CommentCardProps {
   comment: TopComment;
   compact?: boolean;
+  interactive?: boolean;
   postId?: string;
   depth?: number;
 }
@@ -18,6 +19,7 @@ interface CommentCardProps {
 export default function CommentCard({
   comment,
   compact = false,
+  interactive = false,
   postId,
   depth = 0,
 }: CommentCardProps) {
@@ -55,7 +57,7 @@ export default function CommentCard({
           <CommentContent comment={comment} compact={compact} />
         </div>
 
-        {!compact && (
+        {(!compact || interactive) && (
           <CommentActions
             comment={comment}
             postId={postId}

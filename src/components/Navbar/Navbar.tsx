@@ -1,6 +1,7 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import {
   LuBookmark,
+  LuBell,
   LuHouse,
   LuLogIn,
   LuLogOut,
@@ -27,6 +28,7 @@ const navigationItems = [
     icon: LuUserPlus,
     end: false,
   },
+  { to: "/notifications", label: "Notifications", icon: LuBell, end: false },
   { to: "/bookmarks", label: "Saved posts", icon: LuBookmark, end: false },
   { to: "/profile", label: "Profile", icon: LuUser, end: false },
 ];

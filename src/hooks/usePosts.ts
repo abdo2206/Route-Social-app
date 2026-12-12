@@ -122,7 +122,9 @@ export const useToggleLikePost = (postId: string) => {
     onSuccess: (res) => {
       queryClient.invalidateQueries({ queryKey: ["post", postId] });
       queryClient.invalidateQueries({ queryKey: ["posts"] });
+      queryClient.invalidateQueries({ queryKey: ["homeFeedPosts"] });
       queryClient.invalidateQueries({ queryKey: ["userPosts"] });
+      queryClient.invalidateQueries({ queryKey: ["userBookmarkedPosts"] });
       toast.success(res?.data?.message || "Post like updated");
     },
     onError: () => {

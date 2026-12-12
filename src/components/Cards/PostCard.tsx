@@ -38,8 +38,8 @@ export default function PostCard({ post }: PostCardProps) {
     ? Boolean(post.likes?.includes(currentUser._id))
     : false;
 
-  const [liked, setLiked] = useState(isLikedByUser);
-  const [likesCount, setLikesCount] = useState(post.likesCount);
+  const liked = isLikedByUser;
+  const likesCount = post.likesCount;
   const [copied, setCopied] = useState(false);
   const [lightboxImage, setLightboxImage] = useState<string | null>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -54,14 +54,6 @@ export default function PostCard({ post }: PostCardProps) {
     post._id,
   );
   const { mutate: addComment, isPending: isAddingComment } = useAddComment();
-
-  useEffect(() => {
-    setLiked(isLikedByUser);
-  }, [isLikedByUser]);
-
-  useEffect(() => {
-    setLikesCount(post.likesCount);
-  }, [post.likesCount]);
 
   useEffect(() => {
     return () => revokePreviewUrl(commentPreview);
@@ -110,19 +102,7 @@ export default function PostCard({ post }: PostCardProps) {
   const detailsUrl = `/postDetails/${post._id}`;
 
   const handleToggleLike = () => {
-    const prevLiked = liked;
-    const prevCount = likesCount;
-    const nextLiked = !prevLiked;
-
-    setLiked(nextLiked);
-    setLikesCount(nextLiked ? prevCount + 1 : Math.max(0, prevCount - 1));
-
-    toggleLike(undefined, {
-      onError: () => {
-        setLiked(prevLiked);
-        setLikesCount(prevCount);
-      },
-    });
+    toggleLike(undefined);
   };
 
   const handleShare = async () => {
@@ -340,14 +320,23 @@ export default function PostCard({ post }: PostCardProps) {
           </button>
         </div>
 
-        {/* Top Comment Preview (links to Post Details) */}
+        {/* Top Comment Preview */}
         {post.topComment && (
-          <Link
-            to={detailsUrl}
-            className="block border-t border-slate-100 bg-slate-50/70 px-3.5 py-3 transition-colors hover:bg-slate-100/70 sm:px-5"
-          >
-            <CommentCard comment={post.topComment} compact />
-          </Link>
+          <div className="border-t border-slate-100 bg-slate-50/70 px-3.5 py-3 sm:px-5">
+            <CommentCard
+              comment={post.topComment}
+              compact
+              interactive
+              postId={post._id}
+            />
+            <Link
+              to={detailsUrl}
+              className="ml-10 mt-2 inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 transition-colors hover:text-[#032881]"
+            >
+              <LuMessageCircle className="h-3 w-3" />
+              View discussion
+            </Link>
+          </div>
         )}
 
         {/* Quick Comment Composer */}

@@ -21,16 +21,6 @@ export const getCommentReplies = (
     `/posts/${postId}/comments/${commentId}/replies?page=${page}&limit=${limit}`,
   );
 
-export const getCommentsReplies = (
-  postId: string | undefined,
-  commentId: string | undefined,
-  page = 1,
-  limit = 10,
-) => {
-  return axiosinstance.get(
-    `/posts/${postId}/comments/${commentId}/replies?page=${page}&limit=${limit}`,
-  );
-};
 // ==================== Mutations ====================
 export const createComment = (postId: string | undefined, formData: FormData) =>
   axiosinstance.post(`/posts/${postId}/comments`, formData, MULTIPART_CONFIG);

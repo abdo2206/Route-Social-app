@@ -60,33 +60,11 @@ export default function PostDetailsPage() {
   const isLikedByUser = currentUser?._id
     ? Boolean(data?.likes?.includes(currentUser._id))
     : false;
-  const [liked, setLiked] = useState(isLikedByUser);
-  const [likesCount, setLikesCount] = useState<number>(data?.likesCount ?? 0);
-
-  useEffect(() => {
-    setLiked(isLikedByUser);
-  }, [isLikedByUser]);
-
-  useEffect(() => {
-    if (typeof data?.likesCount === "number") {
-      setLikesCount(data.likesCount);
-    }
-  }, [data?.likesCount]);
+  const liked = isLikedByUser;
+  const likesCount = data?.likesCount ?? 0;
 
   const handleToggleLike = () => {
-    const prevLiked = liked;
-    const prevCount = likesCount;
-    const nextLiked = !prevLiked;
-
-    setLiked(nextLiked);
-    setLikesCount(nextLiked ? prevCount + 1 : Math.max(0, prevCount - 1));
-
-    toggleLike(undefined, {
-      onError: () => {
-        setLiked(prevLiked);
-        setLikesCount(prevCount);
-      },
-    });
+    toggleLike(undefined);
   };
 
   useEffect(() => {

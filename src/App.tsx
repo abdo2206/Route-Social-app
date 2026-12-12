@@ -16,6 +16,7 @@ import "react-loading-skeleton/dist/skeleton.css";
 import { SKELETON_THEME } from "./constant/app";
 import BookMarksPage from "./pages/bookmarks/BookMarks";
 import FollowSuggestionsPage from "./pages/FollowSuggestions/FollowSuggestions";
+import NotificationsPage from "./pages/Notifications/Notifications";
 
 const qurey = new QueryClient();
 const router = createBrowserRouter([
@@ -61,6 +62,14 @@ const router = createBrowserRouter([
         element: (
           <ProtectedPages>
             <FollowSuggestionsPage />
+          </ProtectedPages>
+        ),
+      },
+      {
+        path: "/notifications",
+        element: (
+          <ProtectedPages>
+            <NotificationsPage />
           </ProtectedPages>
         ),
       },

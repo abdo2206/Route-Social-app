@@ -4,10 +4,7 @@ import logo from "../../assets/routeLogo.png";
 import { useForm } from "react-hook-form";
 import { SIGNUP_FIELDS } from "../../constant/FormFields";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { toast } from "react-toastify";
 import { useContext, useState } from "react";
-import axios from "axios";
-import axiosinstance from "../../Axios/Axiosinstance";
 import { FaSpinner } from "react-icons/fa";
 import { UserContext } from "../../context/userContext";
 import { setTokenStorage } from "../../utils/storage";
@@ -16,10 +13,10 @@ import {
   type SignupInput,
   type SignupOutput,
 } from "../../utils/validators";
+import { useSignup } from "../../hooks/useAuth";
 
 export default function SignupPage() {
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const { setToken } = useContext(UserContext) as {
     setToken: (token: string) => void;
   };
@@ -44,43 +41,20 @@ export default function SignupPage() {
     formState: { errors },
   } = form;
 
-  const handleRegister = async (values: RegisterTypes) => {
-    try {
-      setIsLoading(true);
-      const { data } = await axiosinstance.post("/users/signup", values,{
-        headers: { "Content-Type": "application/json" },
-      });
-      setTokenStorage(data.data.token);
-      setToken(data.data.token);
+  const { mutate, isPending } = useSignup();
 
-      toast.success(data.message, {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
+  const handleRegister = (values: RegisterTypes) => {
+    try {
+      mutate(values, {
+        onSuccess: (response) => {
+          const { token } = response.data.data;
+          setTokenStorage(token);
+          setToken(token);
+          navigate("/");
+        },
       });
-      navigate("/");
     } catch (error) {
-      const message = axios.isAxiosError(error)
-        ? error.response?.data?.message
-        : undefined;
-      toast.error(message ?? "Registration failed. Please try again.", {
-        position: "top-right",
-        autoClose: 3000,
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-        theme: "light",
-      });
       console.error("Error during registration:", error);
-    } finally {
-      setIsLoading(false);
     }
   };
 
@@ -163,10 +137,10 @@ export default function SignupPage() {
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isPending}
               className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg bg-[#032881] py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#062F96] focus:outline-none focus:ring-2 focus:ring-[#032881]/40 focus:ring-offset-2"
             >
-              {isLoading ? (
+              {isPending ? (
                 <>
                   <span className="animate-spin text-2xl">
                     <FaSpinner />
