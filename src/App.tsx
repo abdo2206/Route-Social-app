@@ -17,6 +17,7 @@ import { SKELETON_THEME } from "./constant/app";
 import BookMarksPage from "./pages/bookmarks/BookMarks";
 import FollowSuggestionsPage from "./pages/FollowSuggestions/FollowSuggestions";
 import NotificationsPage from "./pages/Notifications/Notifications";
+import NotFoundPage from "./pages/NotFound/NotFound";
 
 const qurey = new QueryClient();
 const router = createBrowserRouter([
@@ -96,6 +97,10 @@ const router = createBrowserRouter([
             <SignupPage />
           </ProtectedAuth>
         ),
+      },
+      {
+        path: "*",
+        element: <NotFoundPage />,
       },
     ],
   },
